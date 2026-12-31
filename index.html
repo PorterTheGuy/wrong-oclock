@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Holy Cog</title>
-<meta name="description" content="A card game on gears, for 2 to 4 players. Load your gear with Heaven and Hell, then let it turn.">
+<meta name="description" content="An auto-battler on gears, for 2 to 4 players. Buy cards from Heaven and Hell, load your gear, and watch it fight.">
 <meta property="og:title" content="Holy Cog">
-<meta property="og:description" content="A card game on gears, for 2 to 4 players. Load your gear with Heaven and Hell, then let it turn.">
+<meta property="og:description" content="An auto-battler on gears, for 2 to 4 players. Buy cards from Heaven and Hell, load your gear, and watch it fight.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;600;700;800&family=Grenze+Gotisch:wght@800&display=swap">
@@ -35,8 +35,8 @@
     <ul id="seats"></ul>
     <div id="opts">
       <label for="oSeats">Players</label><select id="oSeats"><option>2</option><option>3</option><option>4</option></select>
-      <label for="oTime">Turn time</label><select id="oTime"><option value="20">20 seconds</option><option value="40">40 seconds</option><option value="0">No limit</option></select>
-      <label for="oHp">Health</label><select id="oHp"><option value="25">25</option><option value="40">40</option><option value="60">60</option></select>
+      <label for="oTime">Shop time</label><select id="oTime"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="0">No limit</option></select>
+      <label for="oLives">Lives</label><select id="oLives"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select>
     </div>
     <button id="start" class="gold">Start</button>
     <p id="lobbyMsg" role="status"></p>
@@ -45,12 +45,15 @@
 </section>
 
 <section id="game" hidden>
-  <div id="stage"><svg id="board" role="group" aria-label="The gears"></svg><div id="fx" aria-live="polite"></div></div>
+  <div id="rivals"></div>
+  <div id="stage"><svg id="board" role="group" aria-label="Your gear"></svg><div id="fx"></div></div>
   <div id="panel">
-    <p id="hint" role="status"></p>
+    <div id="top"><p id="hint" role="status"></p><span id="time" role="timer"></span></div>
     <div id="hand"></div>
-    <div id="ctl"><div id="orb" aria-label="Energy"></div><div id="btns"><button id="undo">Undo</button><button id="end" class="gold">End turn</button></div></div>
+    <div id="ctl"><div id="orb"></div><div id="btns"><button id="roll">New cards <i class="coin">1</i></button><button id="end" class="gold">Fight!</button></div></div>
+    <div id="sell"><b>Sell</b><i class="coin">1</i></div>
   </div>
+  <div id="fight" hidden><svg id="ring" aria-hidden="true"></svg><div id="units"></div><div id="ffx" aria-live="polite"></div></div>
   <nav><button id="snd" aria-label="Sound"></button><button id="help" aria-label="How to play">?</button><button id="quit" aria-label="Quit">✕</button></nav>
 </section>
 
