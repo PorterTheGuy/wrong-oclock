@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wrong O'Clock</title>
+<meta name="description" content="A turn-based game for 2 to 4 players. Build portals to the wrong time on your clock, then watch them collide.">
+<meta property="og:title" content="Wrong O'Clock">
+<meta property="og:description" content="Build portals to the wrong time on your clock, then watch them collide. 2 to 4 players.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕰️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <div class="panel">
+    <div class="bigclock" aria-hidden="true">🦖<b>🕰️</b>🪿</div>
+    <h1>Wrong O'Clock</h1>
+    <p>Build portals to the wrong time. Your clock turns, they collide, and somebody runs out of hours.</p>
+    <label for="nick">Nickname</label>
+    <input id="nick" maxlength="14" autocomplete="off" placeholder="Pick something silly">
+    <button id="joinLink" class="main" hidden></button>
+    <button id="quick" class="main">Practice against bots</button>
+    <button id="make">Make a game for friends</button>
+    <form id="joinForm"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="Game code" aria-label="Game code"><button>Join</button></form>
+    <button id="help0" class="plain">How to play</button>
+    <p id="homeMsg" class="msg" role="status"></p>
+  </div>
+</section>
+
+<section id="lobby" hidden>
+  <div class="panel">
+    <h2>Game <span id="lobbyCode"></span></h2>
+    <button id="copy">Copy invite link</button>
+    <ul id="seats"></ul>
+    <div id="opts">
+      <label for="oSeats">Players <small>bots fill empty seats</small></label><select id="oSeats"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+      <label for="oTime">Time per turn</label><select id="oTime"><option value="20">20 seconds</option><option value="40">40 seconds</option><option value="0">No limit</option></select>
+      <label for="oHours">Starting hours</label><select id="oHours"><option value="12">12 (fast)</option><option value="24">24</option><option value="36">36 (long)</option></select>
+      <label for="oStay">Portals after they open</label><select id="oStay"><option value="0">Used up</option><option value="1">Stay until something gets past</option></select>
+      <label for="oHide">Back slots</label><select id="oHide"><option value="1">Hidden</option><option value="0">Everyone sees them</option></select>
+    </div>
+    <button id="start" class="main">Start</button>
+    <p id="lobbyMsg" class="msg" role="status"></p>
+    <button id="leave" class="plain">Leave</button>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <header><b id="round"></b><span id="timer" role="timer"></span><span class="gap"></span><button id="recap">Last round</button><button id="help1">Help</button><button id="quit">Quit</button></header>
+  <div id="stage"><svg id="board" role="group" aria-label="The clocks"></svg></div>
+  <div id="tray">
+    <div id="arena" aria-live="polite"></div>
+    <div id="info"></div>
+    <div id="hand"></div>
+    <div id="bar"><span id="springs"></span><span class="gap"></span><button id="undo">Undo</button><button id="end" class="main">End turn</button></div>
+  </div>
+</section>
+
+<dialog id="dlg"><div id="dlgBody"></div><form method="dialog"><button class="main">Got it</button></form></dialog>
+<script src="vendor/mqtt.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
