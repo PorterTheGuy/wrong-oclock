@@ -162,7 +162,7 @@ function canUse(p, s) { // is this slot (or clock, when s is null) a legal place
   const T = C[c.k], me = p === V.me;
   if (T.type === 'portal') return me && s != null && !mine().gear[s];
   if (T.type === 'part') return me && s != null && !!mine().gear[s] && mine().gear[s].parts.length < 2;
-  if (c.k === 'snooze') return !me && s != null && !!V.players[p].gear[s];
+  if (c.k === 'guilt') return !me && s != null && !!V.players[p].gear[s];
   if (V.players[p].hp <= 0) return false;
   return s == null && (c.k === 'ff' || !me);
 }
@@ -189,7 +189,7 @@ function drawBoard(o = {}) {
       const g = gear[k], pos = k - off, vis = seen || k < 2 || k === 5; if (!vis && !g) { const [x, y] = at(s, pos, .98); out += `<text x="${x}" y="${y}" font-size="${r}" fill="#a86385">?</text>`; continue; }
       const [x, y] = at(s, pos), ok = planning && canUse(i, k), next = planning && k === 1;
       out += `<g data-act="slot" data-p="${i}" data-s="${k}" ${planning ? 'tabindex="0" role="button"' : ''} aria-label="${esc(p.name)} slot ${k + 1}${g ? ', ' + C[g.k].name + ', push ' + W.push(g) : ', empty'}">`;
-      out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${g ? '#fff4e4' : '#8a5a12'}" stroke="${ok ? '#ff6a52' : next ? '#fff4e4' : g ? COLORS[i] : '#c4861a'}" stroke-width="${ok ? 5 : 3}" ${ok ? 'class="ok"' : ''}/>`;
+      out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${g ? (C[g.k].side === 'hell' ? '#ffb39e' : '#f4fbff') : '#8a5a12'}" stroke="${ok ? '#ff6a52' : next ? '#fff4e4' : g ? COLORS[i] : '#c4861a'}" stroke-width="${ok ? 5 : 3}" ${ok ? 'class="ok"' : ''}/>`;
       if (g) {
         out += `<text x="${x}" y="${y + 1}" font-size="${r * 1.15}">${C[g.k].icon}</text>`;
         const b = Math.max(9, r * .4); out += `<circle cx="${x + r * .75}" cy="${y + r * .7}" r="${b}" fill="${C[g.k].block ? '#2c6e63' : '#b3210c'}"/><text x="${x + r * .75}" y="${y + r * .7 + 1}" font-size="${b * 1.35}" fill="#fff">${W.push(g)}</text>`;
@@ -217,7 +217,7 @@ function draw() {
   $('arena').innerHTML = ''; $('game').classList.toggle('showing', showing);
   $('recap').disabled = !V.last;
   const shut = !planning || dead || plan.ready;
-  $('hand').innerHTML = planning ? me.hand.map(c => { const T = C[c.k]; return `<button class="card ${T.type} ${c.u === sel ? 'sel' : ''}" data-u="${+c.u}" ${shut || T.cost > me.springs ? 'disabled' : ''}><span class="cost">${T.cost}</span><span class="ic">${T.icon}</span>${esc(T.name)}<small>${T.line}</small></button>`; }).join('') : '';
+  $('hand').innerHTML = planning ? me.hand.map(c => { const T = C[c.k]; return `<button class="card ${T.type} ${T.side || ''} ${c.u === sel ? 'sel' : ''}" data-u="${+c.u}" ${shut || T.cost > me.springs ? 'disabled' : ''}><span class="cost">${T.cost}</span><span class="ic">${T.icon}</span>${esc(T.name)}<small>${T.line}</small></button>`; }).join('') : '';
   const full = V.players[V.me].springs;
   $('springs').innerHTML = planning && !dead ? `${me.springs} spring${me.springs === 1 ? '' : 's'} <i>${'●'.repeat(me.springs)}<s>${'●'.repeat(Math.max(0, full - me.springs))}</s></i>` : '';
   $('undo').disabled = shut || !plan.acts.length; $('undo').hidden = $('end').hidden = V.phase === 'over' ? !isHost || showing : dead;
@@ -232,9 +232,9 @@ let note = '';
 function info(me, dead) {
   let t;
   if (V.phase === 'over') t = V.winner < 0 ? '<b>Draw.</b> Everyone ran out of hours at once.' : `<b>${esc(V.players[V.winner].name)} wins</b> with ${+V.players[V.winner].hp} hours left.${isHost ? '' : ' Waiting for the host.'}`;
-  else if (dead) t = `<b>You ran out of time.</b> Your ghost cuckoo takes 3 push from one player each round. Tap a clock to haunt them.`;
+  else if (dead) t = `<b>You ran out of time.</b> Your ghost takes 3 push from one player each round. Tap a clock to haunt them.`;
   else if (plan.ready) t = 'Waiting for ' + (V.players.filter((_, i) => !V.ready[i] && i !== V.me).map(p => esc(p.name)).join(', ') || 'the clocks') + '.';
-  else if (sel) { const c = me.hand.find(c => c.u === sel), T = C[c.k]; t = describe(c.k) + ' ' + (T.type === 'portal' ? '<b>Tap an empty slot.</b> Numbers show how hard it will hit from there.' : T.type === 'part' ? '<b>Tap one of your portals.</b>' : c.k === 'snooze' ? '<b>Tap a rival portal.</b>' : '<b>Tap a clock.</b>'); }
+  else if (sel) { const c = me.hand.find(c => c.u === sel), T = C[c.k]; t = describe(c.k) + ' ' + (T.type === 'portal' ? '<b>Tap an empty slot.</b> Numbers show how hard it will hit from there.' : T.type === 'part' ? '<b>Tap one of your portals.</b>' : c.k === 'guilt' ? '<b>Tap a rival portal.</b>' : '<b>Tap a clock.</b>'); }
   else if (note) t = note;
   else t = `Aiming at <b>${esc(V.players[plan.target]?.name)}</b>. Tap another clock to change it. Slot <b>next</b> opens this turn.`;
   $('info').innerHTML = t; note = '';
@@ -258,7 +258,7 @@ async function playRound(L) {
     await wait(ms * .4); if (!live()) return;
     hp[s.to] -= s.hit; if (s.heal) hp[s.from] = Math.min(V.opts.hours, hp[s.from] + s.heal);
     const more = $('arena').querySelector('.more');
-    if (more) more.innerHTML = (s.rx ? `<span class="rx fat">${esc(s.rx)}</span><small>${esc(s.rxText)}: ${+s.atk} against ${+s.def}</small>` : s.duel ? `<span class="rx fat">Duel!</span><small>High Noon +5: ${+s.atk} against ${+s.def}</small>` : '') + `<div class="fat res ${s.hit ? 'hurt' : ''}">${s.hit ? `${n(s.to)} loses ${+s.hit} hour${s.hit > 1 ? 's' : ''}` : 'Nothing gets through'}${s.heal ? `, ${n(s.from)} heals ${+s.heal}` : ''}</div>`;
+    if (more) more.innerHTML = (s.rx ? `<span class="rx fat">${esc(s.rx)}</span><small>${esc(s.rxText)}: ${+s.atk} against ${+s.def}</small>` : s.duel ? `<span class="rx fat">Duel!</span><small>Devil's Fiddle +5: ${+s.atk} against ${+s.def}</small>` : '') + `<div class="fat res ${s.hit ? 'hurt' : ''}">${s.hit ? `${n(s.to)} loses ${+s.hit} hour${s.hit > 1 ? 's' : ''}` : 'Nothing gets through'}${s.heal ? `, ${n(s.from)} heals ${+s.heal}` : ''}</div>`;
     drawBoard({ gears: L.mid, hp }); await wait(ms * .6);
   }
   if (L.midnight && live()) { $('arena').innerHTML = `<div class="clash"><span class="rx fat">Midnight is near</span><div class="res fat hurt">Everyone loses ${+L.midnight} hour${L.midnight > 1 ? 's' : ''}</div></div>`; await wait(1300); }
@@ -303,7 +303,7 @@ setInterval(() => {
 
 function openDlg(h) { $('dlgBody').innerHTML = h; $('dlg').showModal(); $('dlg').scrollTop = 0; }
 const help = () => openDlg(`<h2>How to play</h2><p>Be the last clock with hours left.</p><ol>
-<li>Spend <b>springs</b> to put portals on your clock. You get more springs each round.</li>
+<li>Spend <b>springs</b> to put portals to Heaven and Hell on your clock. You get more springs each round.</li>
 <li>Every round all clocks turn one notch. Whatever sits in <b>next</b> moves to the front and opens.</li>
 <li>Your portal pours into the player you aim at. Their front portal pushes back, and only the difference hurts.</li>
 <li>Portals placed further back get stronger while they wait. Rivals can't see your three back slots, but they get one turn of warning before a portal opens.</li>

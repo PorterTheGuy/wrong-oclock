@@ -2,30 +2,30 @@
 // Slot 0 is the front (facing the middle). Slot 1 strikes next. Slots 2, 3 and 4 are hidden from rivals.
 (function (root) {
   const CARDS = {
-    tue:   { type: 'portal', icon: '👔', name: 'A Tuesday', cost: 1, push: () => 3, line: 'Push 3', text: 'A normal Tuesday. Cheap, and it never gets stronger.' },
-    geese: { type: 'portal', icon: '🪿', name: 'Year of the Goose', cost: 2, push: c => 1 + c * (c + 1) / 2, line: 'Push 1, multiplies', text: 'Starts tiny. More geese show up every turn it waits: 1, 2, 4, 7, 11, 16.' },
-    dino:  { type: 'portal', icon: '🦖', name: "Dinosaur O'Clock", cost: 4, push: c => 3 + 2 * c, line: 'Push 3, +2 a turn', text: 'The big one. Gains 2 push every turn it waits.' },
-    ice:   { type: 'portal', icon: '🦣', name: 'Ice Age', cost: 3, push: c => 3 + c, line: 'Push 3, +1 a turn', text: 'If it hurts someone, they get 2 fewer springs next round.' },
-    flood: { type: 'portal', icon: '🌊', name: 'The Great Flood', cost: 3, push: c => 2 + c, line: 'Push 2, +1 a turn', text: 'Hits every other player at once. It ignores your aim.' },
-    noon:  { type: 'portal', icon: '🤠', name: 'High Noon', cost: 2, push: c => 3 + c, line: 'Push 3, +1 a turn', text: 'A duel. Gets +5 against the player you aim at if they are aiming at you too.' },
-    lunch: { type: 'portal', icon: '🥪', name: 'Lunch Break', cost: 1, push: () => 1, line: 'Push 1, heals', text: 'Gives you back 2 hours when it opens, plus 1 for every turn it waited.' },
-    nap:   { type: 'portal', icon: '😴', name: 'Nap Time', cost: 2, block: true, push: () => 7, line: 'Blocks 7', text: 'Does not attack. Blocks 7 from every attack, and stays on your clock until something gets past it.' },
-    cuckoo:{ type: 'part', icon: '🐦', name: 'Extra Cuckoo', cost: 1, line: '+3 push', text: 'Put it on one of your portals for +3 push.' },
-    wound: { type: 'part', icon: '🔧', name: 'Overwound', cost: 2, line: '+2 more a turn', text: 'Put it on one of your portals. It gains 2 extra push every turn it waits from now on.' },
-    snooze:{ type: 'trick', icon: '⏰', name: 'Snooze', cost: 1, line: 'Rival portal -4', text: 'Pick a rival portal you can see. It loses 4 push.' },
-    peek:  { type: 'trick', icon: '👁️', name: 'Peek', cost: 1, line: 'See hidden slots', text: "Shows you one rival's hidden slots right away, for this round and the next. Can't be undone." },
-    ff:    { type: 'trick', icon: '⏩', name: 'Fast Forward', cost: 3, line: 'Turn a clock twice', text: 'Any clock turns one extra notch, so its next portal skips past the front without opening. Works on yours too.' }
+    queue:  { type: 'portal', side: 'heaven', icon: '🎫', name: 'Queue for Heaven', cost: 1, push: () => 3, line: 'Push 3', text: 'Please take a number. Cheap, and it never gets stronger.' },
+    cherub: { type: 'portal', side: 'heaven', icon: '👼', name: 'Too Many Cherubs', cost: 2, push: c => 1 + c * (c + 1) / 2, line: 'Push 1, multiplies', text: 'Starts with one. More show up every turn it waits: 1, 2, 4, 7, 11, 16.' },
+    demon:  { type: 'portal', side: 'hell', icon: '👹', name: 'The Big Demon', cost: 4, push: c => 3 + 2 * c, line: 'Push 3, +2 a turn', text: 'The big one. Gains 2 push every turn it waits.' },
+    freeze: { type: 'portal', side: 'hell', icon: '🥶', name: 'Hell Freezes Over', cost: 3, push: c => 3 + c, line: 'Push 3, +1 a turn', text: 'If it hurts someone, they get 2 fewer springs next round.' },
+    holy:   { type: 'portal', side: 'heaven', icon: '💦', name: 'Holy Sprinkler', cost: 3, push: c => 2 + c, line: 'Push 2, +1 a turn', text: 'Hits every other player at once. It ignores your aim.' },
+    fiddle: { type: 'portal', side: 'hell', icon: '🎻', name: "Devil's Fiddle", cost: 2, push: c => 3 + c, line: 'Push 3, +1 a turn', text: 'A fiddle duel. Gets +5 against the player you aim at if they are aiming at you too.' },
+    cake:   { type: 'portal', side: 'heaven', icon: '🍰', name: 'Angel Cake', cost: 1, push: () => 1, line: 'Push 1, heals', text: 'Gives you back 2 hours when it opens, plus 1 for every turn it waited.' },
+    dog:    { type: 'portal', side: 'hell', icon: '🐶', name: 'Hellhound (Good Boy)', cost: 2, block: true, push: () => 7, line: 'Blocks 7', text: 'Does not attack. Blocks 7 from every attack, and stays on your clock until something gets past it.' },
+    halo:   { type: 'part', icon: '😇', name: 'Borrowed Halo', cost: 1, line: '+3 push', text: 'Put it on one of your portals for +3 push.' },
+    sauce:  { type: 'part', icon: '🌶️', name: "Hell's Hot Sauce", cost: 2, line: '+2 more a turn', text: 'Put it on one of your portals. It gains 2 extra push every turn it waits from now on.' },
+    guilt:  { type: 'trick', icon: '🥺', name: 'Guilt Trip', cost: 1, line: 'Rival portal -4', text: 'Pick a rival portal you can see. It loses 4 push.' },
+    peek:   { type: 'trick', icon: '👁️', name: 'All-Seeing Eye', cost: 1, line: 'See hidden slots', text: "Shows you one rival's hidden slots right away, for this round and the next. Can't be undone." },
+    ff:     { type: 'trick', icon: '✋', name: 'Giant Hand', cost: 3, line: 'Turn a clock twice', text: 'A hand comes down and turns any clock one extra notch, so its next portal skips past the front without opening. Works on yours too.' }
   };
-  const DECK = { tue: 3, geese: 2, dino: 2, ice: 2, flood: 2, noon: 2, lunch: 2, nap: 2, cuckoo: 3, wound: 2, snooze: 2, peek: 1, ff: 1 };
+  const DECK = { queue: 3, cherub: 2, demon: 2, freeze: 2, holy: 2, fiddle: 2, cake: 2, dog: 2, halo: 3, sauce: 2, guilt: 2, peek: 1, ff: 1 };
 
   // What happens when two portals meet. fx returns the new push for [first, second].
   const REACTIONS = [
-    { a: 'dino', b: 'ice', name: 'Extinction', text: 'Dinosaurs drop to 0', fx: (x, y) => [0, y] },
-    { a: 'dino', b: 'tue', name: 'Stuck in a meeting', text: 'Dinosaurs lose half their push', fx: (x, y) => [Math.floor(x / 2), y] },
-    { a: 'flood', b: 'ice', name: 'Frozen solid', text: 'Both drop to 0', fx: () => [0, 0] },
-    { a: 'geese', b: 'lunch', name: 'They found the bread', text: 'Geese drop to 0', fx: (x, y) => [0, y] },
-    { a: 'geese', b: 'flood', name: 'Geese can swim', text: 'Geese double their push', fx: (x, y) => [x * 2, y] },
-    { a: 'flood', b: 'nap', name: 'Wet bed', text: 'Nap Time blocks nothing', fx: (x, y) => [x, 0] }
+    { a: 'demon', b: 'freeze', name: 'Hell froze over', text: 'The Big Demon drops to 0', fx: (x, y) => [0, y] },
+    { a: 'demon', b: 'queue', name: 'Please take a number', text: 'The Big Demon loses half its push', fx: (x, y) => [Math.floor(x / 2), y] },
+    { a: 'holy', b: 'freeze', name: 'Holy ice rink', text: 'Both drop to 0', fx: () => [0, 0] },
+    { a: 'cherub', b: 'cake', name: 'Sugar crash', text: 'Cherubs drop to 0', fx: (x, y) => [0, y] },
+    { a: 'cherub', b: 'holy', name: 'Pool party', text: 'Cherubs double their push', fx: (x, y) => [x * 2, y] },
+    { a: 'holy', b: 'dog', name: 'Bath time', text: 'The Hellhound blocks nothing', fx: (x, y) => [x, 0] }
   ];
   const DEFAULTS = { seats: 4, time: 20, hours: 24, hide: true, stay: false };
   const BOTS = ['Grandfather', 'Sundial Steve', 'Cuckoo Carl', 'Big Ken'];
@@ -77,8 +77,8 @@
         const p = me.gear[a.s];
         if (!p || p.parts.length >= 2) continue;
         p.parts.push(k);
-        if (k === 'cuckoo') p.bonus += 3; else p.ow += 1;
-      } else if (k === 'snooze') {
+        if (k === 'halo') p.bonus += 3; else p.ow += 1;
+      } else if (k === 'guilt') {
         const r = G.players[a.p];
         if (!r || a.p === i || !canSee(G, i, a.p, a.s) || !r.gear[a.s] || r.gear[a.s].hidden) continue;
         tricks.push({ k, from: i, p: a.p, u: r.gear[a.s].u });
@@ -112,25 +112,25 @@
     const P = G.players, name = i => P[i].name;
     const turns = P.map(p => (p.hp > 0 ? 1 : 0));
     for (const t of tricks) {
-      if (t.k === 'ff') { turns[t.p]++; L.notes.push(`${name(t.from)} fast-forwarded ${t.from === t.p ? 'their own clock' : name(t.p)}`); }
-      if (t.k === 'snooze') { const g = P[t.p].gear.find(g => g && g.u === t.u); if (g) { g.bonus -= 4; L.notes.push(`${name(t.from)} snoozed ${name(t.p)}'s ${CARDS[g.k].name}`); } }
+      if (t.k === 'ff') { turns[t.p]++; L.notes.push(`${name(t.from)} sent a Giant Hand to turn ${t.from === t.p ? 'their own' : name(t.p) + "'s"} clock`); }
+      if (t.k === 'guilt') { const g = P[t.p].gear.find(g => g && g.u === t.u); if (g) { g.bonus -= 4; L.notes.push(`${name(t.from)} guilt-tripped ${name(t.p)}'s ${CARDS[g.k].name}`); } }
     }
     L.turns = turns; L.pre = P.map(p => copy(p.gear));
     P.forEach((p, i) => { for (let n = 0; n < turns[i]; n++) { p.gear.push(p.gear.shift()); p.gear.forEach((g, s) => { if (g && s) { g.c++; g.bonus += 2 * g.ow; } }); } });
     // Knocked-out players still get one annoying prank a round.
-    P.forEach((p, i) => { if (p.hp <= 0 && start.length) { const g = P[p.target] && P[p.target].hp > 0 && P[p.target].gear[0]; if (g) { g.bonus -= 3; L.notes.push(`${name(i)}'s ghost cuckoo took 3 push from ${name(p.target)}`); } } });
+    P.forEach((p, i) => { if (p.hp <= 0 && start.length) { const g = P[p.target] && P[p.target].hp > 0 && P[p.target].gear[0]; if (g) { g.bonus -= 3; L.notes.push(`${name(i)}'s ghost took 3 push from ${name(p.target)}`); } } });
     L.mid = P.map(p => copy(p.gear));
 
     const front = P.map(p => p.gear[0]), dmg = P.map(() => 0), heal = P.map(() => 0);
     for (const i of start) {
       const f = front[i];
       if (!f || CARDS[f.k].block) continue;
-      if (f.k === 'lunch') { heal[i] = 2 + f.c; }
-      for (const t of f.k === 'flood' ? others(G, i) : [P[i].target]) {
+      if (f.k === 'cake') { heal[i] = 2 + f.c; }
+      for (const t of f.k === 'holy' ? others(G, i) : [P[i].target]) {
         const d = front[t]; let atk = push(f), def = d ? push(d) : 0, rx = null;
         const duel = P[t].target === i && start.includes(t);
-        if (f.k === 'noon' && duel) atk += 5;
-        if (d && d.k === 'noon' && duel) def += 5;
+        if (f.k === 'fiddle' && duel) atk += 5;
+        if (d && d.k === 'fiddle' && duel) def += 5;
         const base = [atk, def];
         if (d) for (const r of REACTIONS) {
           if (r.a === f.k && r.b === d.k) { [atk, def] = r.fx(atk, def); rx = r; }
@@ -138,8 +138,8 @@
         }
         const hit = Math.max(0, atk - def);
         dmg[t] += hit;
-        if (hit && f.k === 'ice') P[t].chill += 2;
-        L.strikes.push({ from: i, to: t, a: f.k, d: d ? d.k : null, base, atk, def, hit, rx: rx && rx.name, rxText: rx && rx.text, duel: duel && (f.k === 'noon' || (d && d.k === 'noon')), heal: f.k === 'lunch' ? heal[i] : 0 });
+        if (hit && f.k === 'freeze') P[t].chill += 2;
+        L.strikes.push({ from: i, to: t, a: f.k, d: d ? d.k : null, base, atk, def, hit, rx: rx && rx.name, rxText: rx && rx.text, duel: duel && (f.k === 'fiddle' || (d && d.k === 'fiddle')), heal: f.k === 'cake' ? heal[i] : 0 });
       }
     }
     P.forEach((p, i) => { if (p.hp > 0) p.hp = Math.min(G.opts.hours, p.hp + heal[i]) - dmg[i]; });
@@ -182,18 +182,18 @@
     const power = j => (next(j) ? push(next(j)) : 0);
     let m = now(), scary = rivals.reduce((a, b) => (power(b) > power(a) ? b : a)), c;
     if (power(scary) >= 11 && (c = has(m, 'ff'))) { acts.push({ u: c.u, p: scary }); m = now(); }
-    else if (power(scary) >= 6 && Math.random() < .7 && (c = has(m, 'snooze'))) { acts.push({ u: c.u, p: scary, s: 1 }); m = now(); }
+    else if (power(scary) >= 6 && Math.random() < .7 && (c = has(m, 'guilt'))) { acts.push({ u: c.u, p: scary, s: 1 }); m = now(); }
     if (!m.gear[1]) { // fill the slot about to strike, with a counter if there is one
       const k = next(scary) && next(scary).k;
-      const want = k === 'dino' ? ['ice', 'tue', 'nap'] : k === 'geese' ? ['lunch', 'nap', 'noon'] : power(scary) > 4 ? ['nap', 'noon', 'tue'] : ['tue', 'noon', 'lunch', 'nap'];
+      const want = k === 'demon' ? ['freeze', 'queue', 'dog'] : k === 'cherub' ? ['cake', 'dog', 'fiddle'] : power(scary) > 4 ? ['dog', 'fiddle', 'queue'] : ['queue', 'fiddle', 'cake', 'dog'];
       const w = want.find(k => has(m, k));
       if (w) { acts.push({ u: has(m, w).u, s: 1 }); m = now(); }
     }
     for (let n = 0; n < 8; n++) { // spend what is left on slow, strong things
       const free = [3, 4, 2, 5, 0].filter(s => !m.gear[s]);
-      const slow = ['dino', 'geese', 'ice', 'flood', 'nap', 'noon', 'lunch', 'tue'].filter(k => has(m, k));
-      const grown = [1, 2, 3, 4].filter(s => m.gear[s] && m.gear[s].k !== 'lunch' && m.gear[s].parts.length < 2);
-      const part = grown.length && (has(m, 'cuckoo') || has(m, 'wound'));
+      const slow = ['demon', 'cherub', 'freeze', 'holy', 'dog', 'fiddle', 'cake', 'queue'].filter(k => has(m, k));
+      const grown = [1, 2, 3, 4].filter(s => m.gear[s] && m.gear[s].k !== 'cake' && m.gear[s].parts.length < 2);
+      const part = grown.length && (has(m, 'halo') || has(m, 'sauce'));
       if (part && (Math.random() < .45 || !slow.length || !free.length)) acts.push({ u: part.u, s: pick(grown) });
       else if (slow.length && free.length) acts.push({ u: has(m, Math.random() < .7 ? slow[0] : pick(slow)).u, s: free[0] });
       else break;

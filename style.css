@@ -41,7 +41,7 @@ header button{font-size:14px;padding:0 12px;min-height:40px}.gap{flex:1}
 #info{min-height:64px;padding:0 14px;max-width:900px;margin:auto;font-size:15px;line-height:1.35}#info b{color:var(--brass)}
 #hand{min-height:128px;display:flex;gap:8px;overflow-x:auto;padding:8px 14px;width:fit-content;max-width:100%;margin:auto}
 .card{flex:none;width:92px;min-height:112px;padding:6px 5px;background:var(--text);color:var(--ink);position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;line-height:1.1;border-radius:14px}
-.card.part{background:#ffd98a}.card.trick{background:var(--mint)}
+.card.heaven{background:#f4fbff}.card.hell{background:#ffb39e}.card.part{background:#ffd98a}.card.trick{background:var(--mint)}
 .card .ic{font-size:32px;line-height:1.25}.card small{font-size:13px;font-weight:500;line-height:1.1;margin-top:auto}
 .card .cost{position:absolute;left:5px;top:5px;background:var(--wall);color:var(--text);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px}
 .card.sel{outline:4px solid var(--red);outline-offset:-1px}.card:disabled{opacity:.5}
